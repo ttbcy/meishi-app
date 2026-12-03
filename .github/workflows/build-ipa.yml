@@ -1,0 +1,50 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Archive and package unsigned IPA
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 16
+        run: sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Archive without code signing
+        run: |
+          xcodebuild archive \
+            -project MeiShi.xcodeproj \
+            -scheme MeiShi \
+            -configuration Release \
+            -archivePath build/MeiShi.xcarchive \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/MeiShi.xcarchive/Products/Applications/MeiShi.app"
+          test -d "$APP_PATH" || { echo "MeiShi.app not found in archive"; exit 1; }
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          zip -r -y MeiShi-unsigned.ipa Payload
+          ls -lh MeiShi-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ipa
+          path: build/MeiShi-unsigned.ipa
+          if-no-files-found: error
