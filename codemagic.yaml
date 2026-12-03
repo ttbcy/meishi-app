@@ -1,0 +1,29 @@
+# Codemagic build config for MeiShi (美食) - builds an unsigned IPA
+# without GitHub Actions. Connect this repo at https://codemagic.io
+# and start a build; the unsigned IPA appears as an artifact.
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA
+    max_build_duration: 60
+    environment:
+      xcode: 16.2
+      cocoapods: default
+    scripts:
+      - name: Archive without signing
+        script: |
+          xcodebuild -project MeiShi.xcodeproj \
+            -scheme MeiShi \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath $CM_BUILD_DIR/MeiShi.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            archive
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p $CM_BUILD_DIR/Payload
+          cp -r $CM_BUILD_DIR/MeiShi.xcarchive/Products/Applications/MeiShi.app $CM_BUILD_DIR/Payload/
+          cd $CM_BUILD_DIR && zip -r -q MeiShi-unsigned.ipa Payload
+    artifacts:
+      - $CM_BUILD_DIR/MeiShi-unsigned.ipa
