@@ -14,8 +14,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode 16
-        run: sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
+      - name: Select Xcode
+        run: |
+          echo "Available Xcodes:"
+          ls -d /Applications/Xcode*.app 2>/dev/null || echo "(none found)"
+          if [ -d "/Applications/Xcode_16.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
+          else
+            XCODE=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+            if [ -n "$XCODE" ]; then
+              echo "Xcode 16 not installed, using newest available: $XCODE"
+              sudo xcode-select -s "$XCODE/Contents/Developer"
+            else
+              echo "No Xcode*.app found, keeping runner default:"
+              xcode-select -p
+            fi
+          fi
 
       - name: Show Xcode version
         run: xcodebuild -version
