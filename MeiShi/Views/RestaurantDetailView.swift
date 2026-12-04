@@ -22,7 +22,7 @@ restaurant.photos.sorted(by: { $0.createdAt < $1.createdAt})
 var body: some View {
 ScrollView {
 VStack(alignment:.leading, spacing: 16) {
-if!sortedPhotos.isEmpty {
+if !sortedPhotos.isEmpty {
 TabView {
 ForEach(sortedPhotos) { photo in
 if let image = PhotoStore.image(from: photo.imageData) {
@@ -43,7 +43,7 @@ Text(restaurant.name)
 .fontWeight(.bold)
 StarRatingView(staticRating: restaurant.rating, starSize: 22)
 HStack(spacing: 12) {
-if!restaurant.cuisine.isEmpty {
+if !restaurant.cuisine.isEmpty {
 Label(restaurant.cuisine, systemImage: "fork.knife")
 }
 if restaurant.pricePerPerson > 0 {
@@ -54,7 +54,7 @@ Label("人均 ¥\(String(format: "%g", restaurant.pricePerPerson))", systemImage
 .foregroundStyle(.secondary)
 }
 
-if!restaurant.notes.isEmpty {
+if !restaurant.notes.isEmpty {
 VStack(alignment:.leading, spacing: 6) {
 Text("笔记")
 .font(.headline)
@@ -66,7 +66,7 @@ if restaurant.hasLocation, let latitude = restaurant.latitude, let longitude = r
 VStack(alignment:.leading, spacing: 8) {
 Text("位置")
 .font(.headline)
-if!restaurant.address.isEmpty {
+if !restaurant.address.isEmpty {
 Text(restaurant.address)
 .font(.subheadline)
 .foregroundStyle(.secondary)
@@ -87,7 +87,7 @@ Label("在苹果地图中导航", systemImage: "map")
 }
 .buttonStyle(.bordered)
 }
-} else if!restaurant.address.isEmpty {
+} else if !restaurant.address.isEmpty {
 VStack(alignment:.leading, spacing: 6) {
 Text("地址")
 .font(.headline)
@@ -154,16 +154,16 @@ return items
 private var shareText: String {
 var lines = [""]
 lines.append("评分：\(String(repeating: "★", count: restaurant.rating))\(String(repeating: "☆", count: 5 - restaurant.rating))")
-if!restaurant.cuisine.isEmpty {
+if !restaurant.cuisine.isEmpty {
 lines.append("菜系：\(restaurant.cuisine)")
 }
 if restaurant.pricePerPerson > 0 {
 lines.append("人均：¥\(String(format: "%g", restaurant.pricePerPerson))")
 }
-if!restaurant.address.isEmpty {
+if !restaurant.address.isEmpty {
 lines.append("地址：\(restaurant.address)")
 }
-if!restaurant.notes.isEmpty {
+if !restaurant.notes.isEmpty {
 lines.append("笔记：\(restaurant.notes)")
 }
 return lines.joined(separator: "\n")
